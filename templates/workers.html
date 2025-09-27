@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Worker Portal - Smart Waste Management</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+
+    <script src="https://unpkg.com/html5-qrcode" type="text/javascript"></script>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="logo"><h1>Smart Waste Management System</h1></div>
+            <nav>
+                <ul>
+                    <li><a href="{{ url_for('home') }}" class="active"><i class="fas fa-tachometer-alt"></i> Dashboard</a></li>
+                    <li><a href="{{ url_for('citizen') }}"><i class="fas fa-users"></i> Citizen Portal</a></li>
+                    <li><a href="{{ url_for('workers') }}"><i class="fas fa-hard-hat"></i> Workers</a></li>
+                    <li><a href="{{ url_for('champions') }}"><i class="fas fa-store"></i> Green Coin Shop</a></li>
+                    <li><a href="{{ url_for('facilities') }}"><i class="fas fa-building"></i> Facilities</a></li>
+                </ul>
+            </nav>
+            <div class="eco-score"><span>Eco Score: 94%</span><div class="eco-bar"><div class="eco-progress"></div></div></div>
+        </header>
+        <main>
+            <div class="main-layout">
+                <section class="page-title-action">
+                    <div class="title-text">
+                        <h2>Worker Portal</h2>
+                        <p>Good morning, Rajesh Kumar! Ready for today's routes?</p>
+                    </div>
+                    <button class="btn btn-primary" id="markAttendanceBtn"><i class="fas fa-check-circle"></i> Mark Attendance</button>
+                </section>
+                <section class="stats-grid">
+                    <div class="stat-card"><div class="stat-header"><h3>Today's Tasks</h3><div class="icon-bg"><i class="fas fa-route"></i></div></div><p class="stat-value">4 <span class="unit">routes</span></p></div>
+                    <div class="stat-card"><div class="stat-header"><h3>Completed Today</h3><div class="icon-bg"><i class="fas fa-check"></i></div></div><p class="stat-value">1 <span class="unit">of 4</span></p></div>
+                    <div class="stat-card"><div class="stat-header"><h3>Violations Found</h3><div class="icon-bg icon-warning"><i class="fas fa-exclamation-triangle"></i></div></div><p class="stat-value">3</p></div>
+                </section>
+                <section class="main-content-grid">
+                    <div class="card">
+                        <h3><i class="fas fa-clipboard-list"></i> Today's Collection Routes</h3>
+                        <p class="subheading">Your assigned waste collection tasks for today</p>
+                        <ul class="routes-list">
+                            <li data-route-id="sector-14-a">
+                                <div class="icon-circle"><i class="fas fa-map-marker-alt"></i></div>
+                                <div class="route-info"><h4>Sector 14-A</h4><span>Regular Collection • 09:00 AM</span></div>
+                                <a href="{{ url_for('maproute') }}" class="start-route-link">Start Route</a>
+
+
+                            </li>
+                            <li data-route-id="sector-15-b">
+                                <div class="icon-circle"><i class="fas fa-map-marker-alt"></i></div>
+                                <div class="route-info"><h4>Sector 15-B</h4><span>Bulk Pickup • 11:30 AM</span></div>
+                                <div class="route-status"><span class="badge badge-green">completed</span></div>
+                            </li>
+                            <li data-route-id="sector-16-c">
+                                <div class="icon-circle"><i class="fas fa-map-marker-alt"></i></div>
+                                <div class="route-info"><h4>Sector 16-C</h4><span>Violation Check • 02:00 PM</span></div>
+                                <div class="route-status"><span class="badge badge-blue">in progress</span><a href="#" class="complete-route-link">Complete</a></div>
+                            </li>
+                            <li data-route-id="sector-17-d">
+                                <div class="icon-circle"><i class="fas fa-map-marker-alt"></i></div>
+                                <div class="route-info"><h4>Sector 17-D</h4><span>Regular Collection • 04:00 PM</span></div>
+                               <a href="{{ url_for('maproute') }}" class="start-route-link">Start Route</a>
+
+
+                            </li>
+                        </ul>
+                    </div>
+                    <div class="card-vertical-stack">
+                        <div class="card">
+                            <h3><i class="fas fa-qrcode"></i> Attendance Tracking</h3><p class="subheading">Scan QR code at collection points</p>
+                            <div class="qr-section" style="text-align:center;">
+                                <i class="fas fa-qrcode" style="font-size: 6rem; margin: 15px 0;"></i>
+                                <p><strong>Scan QR Code</strong><br>Position camera over the QR code at your location</p>
+                                <button id="openCameraBtn" class="btn btn-primary full-width"><i class="fas fa-camera"></i> Open Camera</button>
+                            </div>
+                            <div id="lastCheckIn" class="location-status" style="margin-top: 15px; text-align:center;">
+                                <i class="fas fa-check"></i> Last check-in: 9:15 AM - Sector 14-A
+                            </div>
+                        </div>
+                        <div class="card">
+                            <h3><i class="fas fa-flag"></i> Report Violations</h3><p class="subheading">Mark segregation compliance status</p>
+                            <div class="violation-buttons" style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin: 20px 0;">
+                                <button id="segregatedBtn" class="btn-violation positive" style="padding: 15px; border:none; border-radius: 8px; cursor:pointer;"><i class="fas fa-check-circle"></i> Properly Segregated</button>
+                                <button id="violationBtn" class="btn-violation negative" style="padding: 15px; border:none; border-radius: 8px; cursor:pointer;"><i class="fas fa-times-circle"></i> Violation Found</button>
+                            </div>
+                            <div id="violationMessage" style="text-align: center; font-weight: 600; min-height: 20px;"></div>
+                            <div class="location-status" style="margin-top: 15px; text-align:center;"><i class="fas fa-map-marker-alt"></i> Current location: Sector 15-B</div>
+                        </div>
+                    </div>
+                </section>
+                <section class="card">
+                    <h3><i class="fas fa-chart-line"></i> This Week's Performance</h3>
+                    <div class="performance-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 20px; text-align: center; padding-top: 20px;">
+                        <div class="performance-metric"><span class="value" style="font-size: 2rem; font-weight: 700;">28</span><span class="label">Routes Completed</span></div>
+                        <div class="performance-metric"><span class="value" style="font-size: 2rem; font-weight: 700;">15</span><span class="label">Violations Reported</span></div>
+                        <div class="performance-metric"><span class="value" style="font-size: 2rem; font-weight: 700;">2</span><span class="label">Late Check-ins</span></div>
+                        <div class="performance-metric"><span class="value" style="font-size: 2rem; font-weight: 700;">98%</span><span class="label">Attendance Rate</span></div>
+                    </div>
+                </section>
+            </div>
+        </main>
+    </div>
+
+    <div id="qrScannerModal" class="modal-overlay">
+        <div class="modal-content">
+            <span id="closeScannerBtn" class="close-btn">&times;</span>
+            <h3>Scan Attendance QR Code</h3>
+            <div id="qr-reader" style="width: 100%; max-width: 500px; margin: 0 auto;"></div>
+            <p id="qr-scan-result" style="text-align: center; font-weight: bold; margin-top: 15px;"></p>
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+</body>
+</html>

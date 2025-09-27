@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Facility Details - Smart Waste Management</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+</head>
+
+<body>
+    <div class="container">
+        <header>
+            <div class="logo">
+                <h1><a href="{{ url_for('facilities') }}" style="text-decoration:none; color:inherit;">&larr; Facility
+                        Details</a></h1>
+            </div>
+            <nav><a href="{{ url_for('facilities') }}" class="btn btn-secondary">Back to Facilities</a></nav>
+        </header>
+
+        <main class="main-layout">
+            <div class="card facility-modal-body" style="text-align: center;">
+                <img id="facility-image" src="{{ url_for('static', filename='images/compost-bin.png') }}"
+                    alt="Facility Image"
+                    style="width: 100%; max-height: 300px; object-fit: cover; border-radius: 10px; margin-bottom: 20px;">
+
+
+                <h2 id="facility-name"></h2>
+                <p id="facility-type" class="badge badge-blue" style="margin-bottom: 25px; font-size: 1rem;"></p>
+                <div class="modal-details"
+                    style="text-align: left; border-top: 1px solid var(--border-color); padding-top: 20px;">
+                    <h4><i class="fas fa-clock"></i> Operating Hours</h4>
+                    <p id="facility-hours"></p>
+                    <h4><i class="fas fa-check-circle"></i> Accepted Materials</h4>
+                    <p id="facility-accepted"></p>
+                    <h4><i class="fas fa-map-marked-alt"></i> Address</h4>
+                    <p id="facility-address"></p>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // This script reads the details from the URL
+            const params = new URLSearchParams(window.location.search);
+
+            // Get the data
+            const name = params.get('name');
+            const type = params.get('type');
+            const hours = params.get('hours');
+            const accepted = params.get('accepted');
+            const address = params.get('address');
+            const image = params.get('image');
+
+            // Put the data into the HTML elements
+            document.getElementById('facility-name').textContent = name;
+            document.getElementById('facility-type').textContent = type;
+            document.getElementById('facility-hours').textContent = hours;
+            document.getElementById('facility-accepted').textContent = accepted;
+            document.getElementById('facility-address').textContent = address;
+            document.getElementById('facility-image').src = image;
+        });
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Performance Analytics - Smart Waste Management</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        /* Custom styles for the analytics page */
+        .chart-container {
+            position: relative;
+            height: 350px;
+            width: 100%;
+        }
+        .analytics-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 25px;
+            margin-bottom: 25px;
+        }
+        .compliance-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+        .compliance-table th, .compliance-table td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid var(--border-color);
+        }
+        .compliance-table th {
+            background-color: var(--background-color);
+            font-weight: 600;
+        }
+        @media (max-width: 992px) {
+            .analytics-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <header>
+            <div class="logo">
+                <h1><a href="{{ url_for('home') }}" style="text-decoration:none; color:inherit;">&larr; Performance Analytics</a></h1>
+            </div>
+            <nav>
+                <a href="{{ url_for('home') }}" class="btn btn-secondary">Back to Dashboard</a>
+            </nav>
+        </header>
+
+        <main class="main-layout">
+            <section class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-header"><h3>Total Waste Recycled</h3><div class="icon-bg"><i class="fas fa-recycle"></i></div></div>
+                    <p class="stat-value">62.8 <span class="unit">tonnes</span></p>
+                    <p class="stat-change positive">+15% this month</p>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-header"><h3>Avg. Collection Time</h3><div class="icon-bg"><i class="fas fa-clock"></i></div></div>
+                    <p class="stat-value">2.5 <span class="unit">hours</span></p>
+                    <p class="stat-change positive">-10 min vs last month</p>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-header"><h3>Citizen Reports Resolved</h3><div class="icon-bg"><i class="fas fa-check-double"></i></div></div>
+                    <p class="stat-value">124</p>
+                    <p class="stat-change positive">+20 vs last month</p>
+                </div>
+            </section>
+
+            <section class="analytics-grid">
+                <div class="card">
+                    <h3><i class="fas fa-chart-line"></i> Weekly Waste Collection Trends (Tonnes)</h3>
+                    <div class="chart-container">
+                        <canvas id="wasteCollectionChart"></canvas>
+                    </div>
+                </div>
+                <div class="card">
+                    <h3><i class="fas fa-chart-pie"></i> Waste Category Distribution</h3>
+                    <div class="chart-container">
+                        <canvas id="wasteDistributionChart"></canvas>
+                    </div>
+                </div>
+            </section>
+            
+            <section class="card">
+                <h3><i class="fas fa-tasks"></i> Area-wise Segregation Compliance</h3>
+                <table class="compliance-table">
+                    <thead>
+                        <tr><th>Area / Sector</th><th>Compliance Rate</th><th>Change (Last 7 Days)</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr><td>Sector 8</td><td>95%</td><td style="color: var(--primary-green);">+3%</td></tr>
+                        <tr><td>Sector 12</td><td>68%</td><td style="color: var(--hazardous-waste);">-2%</td></tr>
+                        <tr><td>Sector 15</td><td>89%</td><td style="color: var(--primary-green);">+1%</td></tr>
+                        <tr><td>Sector 23</td><td>76%</td><td style="color: var(--primary-green);">+5%</td></tr>
+                    </tbody>
+                </table>
+            </section>
+
+        </main>
+    </div>
+
+    <script>
+    // --- Chart 1: Waste Collection Line Chart ---
+    const wasteCollectionCtx = document.getElementById('wasteCollectionChart').getContext('2d');
+    const wasteCollectionChart = new Chart(wasteCollectionCtx, {
+        type: 'line', // The type of chart
+        data: {
+            // Labels for the X-axis
+            labels: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'],
+            datasets: [{
+                label: 'Waste Collected (in tonnes)',
+                // The data points for the Y-axis
+                data: [2.1, 2.4, 2.2, 2.8, 3.1, 2.9, 3.5],
+                backgroundColor: 'rgba(46, 204, 113, 0.2)',
+                borderColor: 'rgba(46, 204, 113, 1)',
+                borderWidth: 2,
+                tension: 0.3 // Makes the line smooth
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+                y: { beginAtZero: true }
+            }
+        }
+    });
+
+    // --- Chart 2: Waste Distribution Pie Chart ---
+    const wasteDistributionCtx = document.getElementById('wasteDistributionChart').getContext('2d');
+    const wasteDistributionChart = new Chart(wasteDistributionCtx, {
+        type: 'doughnut', // You can also use 'pie'
+        data: {
+            labels: ['Wet Waste', 'Dry Waste', 'Hazardous Waste'],
+            datasets: [{
+                label: 'Waste Distribution',
+                data: [45, 35, 20], // Percentages
+                backgroundColor: [
+                    'rgba(46, 204, 113, 0.8)', // Green for Wet
+                    'rgba(243, 156, 18, 0.8)',  // Orange for Dry
+                    'rgba(231, 76, 60, 0.8)'   // Red for Hazardous
+                ],
+                borderColor: '#ffffff',
+                borderWidth: 2
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+        }
+    });
+    </script>
+</body>
+</html>
